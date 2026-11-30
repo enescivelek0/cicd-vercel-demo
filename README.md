@@ -1,74 +1,91 @@
-# CI/CD Öğrenme Projesi · Vite + TypeScript + GitHub Actions + Vercel
+# 🚀 CI/CD Öğrenme Projesi
 
-Basit bir görev listesi uygulaması. Asıl amaç uygulamanın kendisi değil, onu **otomatik test edip yayına alan pipeline**.
+**🔗 Canlı demo: https://cicd-vercel-demo-blond.vercel.app**
+
+CI/CD'yi **yaparak** öğrenmek için hazırlanmış küçük bir proje. İçinde basit bir görev listesi uygulaması var. Asıl öğreneceğin şey ise bu uygulamanın **otomatik olarak test edilip yayına alınması**.
+
+---
+
+## CI/CD nedir? (30 saniyede)
+
+- **CI (Continuous Integration):** Koda her değişiklik geldiğinde testler **otomatik** çalışır. Bir şey bozulduysa hemen görürsün.
+- **CD (Continuous Deployment):** Değişiklik `main` branch'ine girince site **otomatik** olarak yayına alınır. Elle sunucuya dosya atmana gerek kalmaz.
+
+## Bu projede nasıl çalışıyor?
 
 ```
-   Pull Request / branch push                 main'e merge
-            │                                       │
-   ┌────────▼─────────┐  paralel  ┌────────────────▼──────────────┐
-   │ GitHub Actions CI│◀────────▶│ Vercel build & deploy          │
-   │ lint·tip·test    │           │ PR → Preview  ·  main → Prod   │
-   └──────────────────┘           └───────────────────────────────┘
-   CI kırmızıysa PR merge edilemez (branch protection) → prod'a kırık kod gitmez
+ Sen kodu değiştirip GitHub'a gönderirsin (push)
+                    │
+        ┌───────────┴────────────┐
+        ▼                        ▼
+  GitHub Actions (CI)        Vercel (CD)
+  ✔ format kontrolü          • PR ise    → önizleme linki
+  ✔ lint                     • main ise  → canlı site güncellenir
+  ✔ testler
+  ✔ build
 ```
 
-## Proje yapısı
+Sağ üstteki küçük rozet (ör. `production · c80c623`), şu an **hangi commit'in** yayında olduğunu gösterir.
 
-| Dosya                         | Ne işe yarar                                            |
-| ----------------------------- | ------------------------------------------------------- |
-| `src/lib/todos.ts`            | İş mantığı (saf fonksiyonlar)                           |
-| `src/lib/todos.test.ts`       | Vitest testleri (CI'da çalışır)                         |
-| `src/main.ts`                 | Arayüz / DOM kodu                                       |
-| `.github/workflows/ci-cd.yml` | **Pipeline'ın kendisi**                                 |
-| `vercel.json`                 | Vercel ayarı (Vercel'in kendi otomatik deploy'u kapalı) |
-| `.nvmrc`                      | Node sürümü (lokal ve CI aynı sürümü kullansın diye)    |
+---
 
-## 1) Lokal'de çalıştır
+## 🧑‍💻 Kendin dene (5 dakika, kurulum gerektirmez)
+
+1. Sağ üstteki **Fork** butonuna basıp repoyu kendi hesabına kopyala.
+2. [vercel.com/new](https://vercel.com/new) adresine git, GitHub ile giriş yap ve fork'unun yanındaki **Import**'a bas.
+3. Hiçbir ayara dokunmadan **Deploy**'a bas. Bu kadar, siten yayında 🎉
+
+Artık `main`'e gönderdiğin her değişiklik siteni otomatik olarak güncelleyecek.
+
+> 💡 Bilgisayarına bir şey kurmak istemiyorsan, GitHub'da herhangi bir dosyayı açıp ✏️ (kalem) ikonuyla tarayıcıdan düzenleyebilirsin.
+
+---
+
+## 🎯 Alıştırmalar
+
+**1. Önizleme (preview) linki al**
+`src/style.css` dosyasında `--accent` rengini değiştir. Kaydederken **"Create a new branch"** seçeneğini işaretleyip PR aç. Birkaç saniye sonra Vercel PR'a bir önizleme linki yazacak. Canlı site ise değişmeyecek.
+👉 Örnek: [PR #1](https://github.com/enescivelek0/cicd-vercel-demo/pull/1)
+
+**2. CI'ın hatayı yakaladığını gör**
+`src/lib/todos.ts` içinde `MAX_TEXT_LENGTH = 120` satırını `5` yap ve PR aç. PR'daki ✔ işaretinin ❌'ye döndüğünü göreceksin. CI tam olarak bunun için var.
+
+**3. Bozuk kodun canlıya gitmesini engelle**
+GitHub'da **Settings → Branches → Add rule** yolunu izle, `main` yaz ve **"Require status checks to pass"** seçeneğini aç. Artık testleri geçmeyen bir PR merge edilemez.
+
+**4. Geri al (rollback)**
+Vercel'de **Deployments** sekmesine git, eski bir deploy'un yanındaki **⋯** menüsünden **Instant Rollback** seç. Site saniyeler içinde eski haline döner.
+
+---
+
+## 📁 Önemli dosyalar
+
+| Dosya                         | Ne işe yarar                                             |
+| ----------------------------- | -------------------------------------------------------- |
+| `.github/workflows/ci-cd.yml` | ⭐ **CI'ın kendisi.** Her push'ta ne çalışacağını yazar. |
+| `src/lib/todos.test.ts`       | Testler (CI bunları çalıştırır)                          |
+| `src/lib/todos.ts`            | Uygulamanın mantığı                                      |
+| `vercel.json`                 | Vercel'in projeyi nasıl build edeceği                    |
+
+## 💻 Bilgisayarında çalıştırmak istersen
+
+[Node.js](https://nodejs.org) kurulu olmalı.
 
 ```bash
-npm install
-npm run dev        # http://localhost:5173
-npm test           # testler
-npm run lint       # lint
-npm run build      # production build → dist/
+npm install     # bağımlılıkları yükle
+npm run dev     # http://localhost:5173 adresinde aç
+npm test        # testleri çalıştır
 ```
 
-## 2) Kurulum (bu repo için yapıldı)
+<details>
+<summary>🔧 İleri seviye: deploy'u da GitHub Actions'tan yapmak</summary>
 
-1. Kod GitHub'a push edildi → Actions sekmesinde CI çalışır.
-2. Vercel'de **Add New → Project → Import** ile repo bağlandı → Vercel her push'ta otomatik deploy eder.
+Şu an deploy'u Vercel'in GitHub entegrasyonu yapıyor. Deploy'u tamamen kendi kontrolüne almak istersen:
 
-Sıfırdan kendin yapmak istersen: repoyu GitHub'a push et, vercel.com/new adresinden import et. Hepsi bu.
+1. `vercel.json` dosyasına `"git": { "deploymentEnabled": false }` ekle.
+2. GitHub'da **Settings → Secrets → Actions** altına `VERCEL_TOKEN`, `VERCEL_ORG_ID` ve `VERCEL_PROJECT_ID` secret'larını ekle.
+3. Workflow'a, CI'dan sonra çalışan (`needs: ci`) bir job yaz: `vercel pull` → `vercel build` → `vercel deploy --prebuilt --prod`
 
-## 3) CI'ı deploy'a "kapı" yap
+Böylece testler geçmeden deploy hiç başlamaz.
 
-Şu an CI ve Vercel paralel çalışıyor. CI'ın gerçekten bir kapı olması için:
-
-- **GitHub → Settings → Branches → Add rule** → `main` için _"Require status checks to pass"_ → `Lint · Test · Build` seç. Testi geçmeyen PR merge edilemez, yani production'a gidemez.
-- (İsteğe bağlı) **Vercel → Project → Settings → Deployment Checks** altında GitHub Actions check'ini ekle. Böylece CI geçmeden yeni sürüm production domain'ine terfi etmez.
-
-## 4) Alıştırmalar (asıl öğrenme burada)
-
-**Alıştırma 1 · Preview deploy**
-
-```bash
-git checkout -b yeni-ozellik
-# style.css'te --accent rengini değiştir
-git commit -am "renk değişikliği" && git push -u origin yeni-ozellik
-```
-
-GitHub'da PR aç. CI çalışacak, Vercel bot'u da PR'a bir **preview linki** yorumu yazacak. Canlı site ise değişmeyecek.
-
-**Alıştırma 2 · CI'ın deploy'u durdurması**
-`todos.ts` içinde `MAX_TEXT_LENGTH` değerini `5` yap ve PR'a push et. Testler kırmızıya dönecek ve (branch protection açıksa) PR merge edilemeyecek. CI'ın asıl amacı bu.
-
-**Alıştırma 3 · GitHub Actions ile deploy (ileri seviye)**
-Vercel'in otomatik deploy'unu kapatıp (`vercel.json` → `"git": { "deploymentEnabled": false }`) deploy'u Actions içinden Vercel CLI ile yap: `vercel pull` → `vercel build` → `vercel deploy --prebuilt`. Bunun için `VERCEL_TOKEN`, `VERCEL_ORG_ID` ve `VERCEL_PROJECT_ID` secret'larını kendin eklemen gerekir. Böylece deploy, CI'a `needs:` ile bağlanır.
-
-**Alıştırma 4 · Rollback**
-Vercel → Deployments ekranında eski bir production deploy'unu seçip **Instant Rollback** yap. CD'nin bir faydası da hızlı geri dönüş.
-
-**Alıştırma 5 · Kendi testini yaz**
-Örneğin `editTodo(todos, id, newText)` fonksiyonu ekle. Önce testini yaz (TDD), sonra fonksiyonu yaz ve PR aç.
-
-**Hangi sürüm yayında?** Sağ üstteki rozet, Vercel ortamını (`preview` / `production`) ve commit SHA'sını gösterir. Hangi commit'in yayında olduğunu buradan görebilirsin.
+</details>
