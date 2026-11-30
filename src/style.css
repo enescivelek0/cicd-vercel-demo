@@ -3,7 +3,7 @@
   --card: #ffffff;
   --text: #1d1d1f;
   --muted: #6e6e73;
-  --accent: #2f6fed;
+  --accent: #16a34a;
   --border: #e3e1dc;
   font-family:
     system-ui,
@@ -159,4 +159,11 @@ footer {
   margin-top: 1rem;
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+li.empty {
+  justify-content: center;
+  color: var(--muted);
+  border-bottom: none;
+  padding: 1.5rem 0;
 }
