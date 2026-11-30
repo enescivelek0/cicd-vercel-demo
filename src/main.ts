@@ -76,6 +76,13 @@ function render(): void {
     }),
   );
 
+  if (list.children.length === 0) {
+    const empty = document.createElement('li');
+    empty.className = 'empty';
+    empty.textContent = filter === 'all' ? 'Henüz görev yok 🎉' : 'Bu filtrede görev yok';
+    list.append(empty);
+  }
+
   const s = stats(todos);
   statsEl.textContent = `${s.active} aktif · ${s.done} tamamlandı`;
   clearBtn.disabled = s.done === 0;
