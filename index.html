@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CI/CD Demo · Görevler</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Görevler</h1>
+        <span id="version" class="badge"></span>
+      </header>
+
+      <form id="todo-form">
+        <input id="todo-input" placeholder="Yeni görev ekle…" autocomplete="off" />
+        <button type="submit">Ekle</button>
+      </form>
+      <p id="error" role="alert"></p>
+
+      <nav class="filters">
+        <button data-filter="all">Tümü</button>
+        <button data-filter="active">Aktif</button>
+        <button data-filter="done">Tamamlanan</button>
+      </nav>
+
+      <ul id="todo-list"></ul>
+
+      <footer>
+        <span id="stats"></span>
+        <button id="clear-done">Tamamlananları temizle</button>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,54 @@
+# ─────────────────────────────────────────────────────────────
+#  CI Pipeline (GitHub Actions)
+#
+#  Her push ve Pull Request'te kodu kontrol eder.
+#  CD (deploy) kısmını Vercel'in GitHub entegrasyonu yapar:
+#    - PR / başka branch  → Preview deploy (PR'a link yorumu gelir)
+#    - main               → Production deploy
+#  Vercel'de "Deployment Checks" açılırsa, bu CI geçmeden
+#  production'a terfi olmaz (README'ye bak).
+# ─────────────────────────────────────────────────────────────
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Aynı branch'e art arda push olursa eski çalışmayı iptal et
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Lint · Test · Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu çek
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Bağımlılıkları yükle
+        run: npm ci # package-lock.json'a birebir uyar, CI için doğrusu budur
+
+      - name: Format kontrolü (Prettier)
+        run: npm run format:check
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Tip kontrolü (TypeScript)
+        run: npm run typecheck
+
+      - name: Testler (Vitest)
+        run: npm test
+
+      - name: Build
+        run: npm run build
